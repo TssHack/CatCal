@@ -154,7 +154,9 @@ struct SuperAppHubView: View {
                             }
                         }
                     }
-                    .padding(16)
+                    .padding(.horizontal, 16)
+                    .padding(.top, 12)
+                    .padding(.bottom, 98)
                 }
             }
             .navigationTitle(AppStrings.tabHub(lang))

@@ -1,5 +1,21 @@
 import Foundation
 
+// MARK: - iyazdanicharati/IranHollidaysJSON Schema (1404..1410)
+
+struct UpstreamYearHolidayFile: Codable {
+    let data: [UpstreamHolidayEntry]
+    let totalCount: Int?
+}
+
+struct UpstreamHolidayEntry: Codable {
+    let date: String
+    let shamsiDate: String
+    let isHoliday: Bool
+    let holidayDesription: String? // Exact key spelling in upstream JSON
+}
+
+// MARK: - Supplemental English Names Schema (1404..1405)
+
 struct IranHolidayFile: Codable {
     let schemaVersion: Int
     let needsReview: Bool?
@@ -12,12 +28,15 @@ struct IranHoliday: Codable, Identifiable, Hashable {
     let jalali: String    // YYYY/MM/DD (Jalali)
     let nameFa: String
     let nameEn: String
-    let kind: String      // "solar" | "lunar"
+    let kind: String      // "solar" | "lunar" | "upstream"
 
-    var id: String { "\(date)-\(nameEn)" }
+    var id: String { "\(jalali)-\(nameFa)" }
 
     func localizedName(lang: AppLanguage) -> String {
-        lang == .fa ? nameFa : nameEn
+        if lang == .fa {
+            return nameFa
+        }
+        return nameEn.isEmpty ? nameFa : nameEn
     }
 }
 
