@@ -100,6 +100,20 @@ struct SuperAppHubView: View {
                             .buttonStyle(.plain)
 
                             NavigationLink {
+                                DateConverterView()
+                            } label: {
+                                hubCard(
+                                    icon: "calendar.badge.clock",
+                                    title: lang == .fa ? "تبدیل تاریخ و سن" : "Date & Age",
+                                    subtitle: lang == .fa ? "تبدیل شمسی/میلادی/قمری و محاسبه سن" : "Jalali ↔ Gregorian & Age Calc",
+                                    badge: lang == .fa ? "فعال ✨" : "Active ✨",
+                                    tint: CatCalPalette.skyBlue,
+                                    isLive: true
+                                )
+                            }
+                            .buttonStyle(.plain)
+
+                            NavigationLink {
                                 SettingsScreen()
                             } label: {
                                 hubCard(
