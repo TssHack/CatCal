@@ -12,7 +12,7 @@ enum CatCalPalette {
     static let pinkBow     = Color(hex: 0xFFB6D0)
     static let purpleBow   = Color(hex: 0xB8A9E8)
     static let holidayRed  = Color(hex: 0xE03131)
-    static let accentBlue  = Color(hex: 0x3B82F6)
+    static let accentBlue  = Color(hex: 0x007AFF)
 }
 
 extension Color {
@@ -27,61 +27,96 @@ extension Color {
     }
 }
 
-/// Soft pastel ambient background that makes Liquid Glass surfaces glow with depth
+/// Continuously drifting pastel ambient aurora behind Liquid Glass surfaces
+/// so real iOS 26 Liquid Glass refraction subtly shimmers with living color!
 struct PastelGlassBackground: View {
     @Environment(\.colorScheme) private var colorScheme
+    @State private var drift = false
 
     var body: some View {
         ZStack {
-            (colorScheme == .dark ? Color(hex: 0x0F1117) : Color(hex: 0xF7F9FC))
+            (colorScheme == .dark ? Color(hex: 0x0B0E14) : Color(hex: 0xF5F8FD))
                 .ignoresSafeArea()
 
             GeometryReader { geo in
                 ZStack {
                     Circle()
-                        .fill(CatCalPalette.skyBlue.opacity(colorScheme == .dark ? 0.22 : 0.55))
-                        .frame(width: geo.size.width * 0.85)
+                        .fill(CatCalPalette.skyBlue.opacity(colorScheme == .dark ? 0.28 : 0.62))
+                        .frame(width: geo.size.width * 0.9)
                         .blur(radius: 72)
-                        .offset(x: -geo.size.width * 0.25, y: -geo.size.height * 0.14)
+                        .offset(
+                            x: drift ? -geo.size.width * 0.14 : -geo.size.width * 0.30,
+                            y: drift ? -geo.size.height * 0.08 : -geo.size.height * 0.18
+                        )
 
                     Circle()
-                        .fill(CatCalPalette.babyPink.opacity(colorScheme == .dark ? 0.18 : 0.52))
+                        .fill(CatCalPalette.babyPink.opacity(colorScheme == .dark ? 0.22 : 0.58))
+                        .frame(width: geo.size.width * 0.82)
+                        .blur(radius: 76)
+                        .offset(
+                            x: drift ? geo.size.width * 0.24 : geo.size.width * 0.38,
+                            y: drift ? geo.size.height * 0.24 : geo.size.height * 0.12
+                        )
+
+                    Circle()
+                        .fill(CatCalPalette.lilac.opacity(colorScheme == .dark ? 0.20 : 0.62))
                         .frame(width: geo.size.width * 0.78)
-                        .blur(radius: 78)
-                        .offset(x: geo.size.width * 0.34, y: geo.size.height * 0.18)
+                        .blur(radius: 74)
+                        .offset(
+                            x: drift ? -geo.size.width * 0.26 : -geo.size.width * 0.10,
+                            y: drift ? geo.size.height * 0.48 : geo.size.height * 0.60
+                        )
 
                     Circle()
-                        .fill(CatCalPalette.lilac.opacity(colorScheme == .dark ? 0.16 : 0.58))
-                        .frame(width: geo.size.width * 0.72)
-                        .blur(radius: 75)
-                        .offset(x: -geo.size.width * 0.18, y: geo.size.height * 0.55)
-
-                    Circle()
-                        .fill(CatCalPalette.lime.opacity(colorScheme == .dark ? 0.12 : 0.36))
-                        .frame(width: geo.size.width * 0.55)
-                        .blur(radius: 70)
-                        .offset(x: geo.size.width * 0.28, y: geo.size.height * 0.72)
+                        .fill(CatCalPalette.lime.opacity(colorScheme == .dark ? 0.15 : 0.42))
+                        .frame(width: geo.size.width * 0.60)
+                        .blur(radius: 68)
+                        .offset(
+                            x: drift ? geo.size.width * 0.34 : geo.size.width * 0.18,
+                            y: drift ? geo.size.height * 0.78 : geo.size.height * 0.66
+                        )
                 }
             }
             .ignoresSafeArea()
+            .onAppear {
+                withAnimation(.easeInOut(duration: 9.0).repeatForever(autoreverses: true)) {
+                    drift = true
+                }
+            }
         }
     }
 }
 
-/// Adaptive Liquid Glass Card (native iOS 26 .glassEffect when built with iOS 26 SDK,
-/// falling back gracefully to luminous frosted glass on iOS 17/18)
+/// Real iOS 26 Liquid Glass Card (.glassEffect) with graceful iOS 17/18 fallback
 struct LiquidGlassCardModifier: ViewModifier {
     var tint: Color = .clear
     var cornerRadius: CGFloat = 24
     var padding: CGFloat = 16
+    var interactive: Bool = false
 
     func body(content: Content) -> some View {
         let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
         #if compiler(>=6.2)
         if #available(iOS 26.0, *) {
-            content
-                .padding(padding)
-                .glassEffect(.regular.tint(tint.opacity(0.18)), in: shape)
+            if interactive {
+                content
+                    .padding(padding)
+                    .glassEffect(
+                        tint == .clear
+                            ? .regular.interactive()
+                            : .regular.tint(tint.opacity(0.22)).interactive(),
+                        in: shape
+                    )
+            } else {
+                content
+                    .padding(padding)
+                    .glassEffect(
+                        tint == .clear
+                            ? .regular
+                            : .regular.tint(tint.opacity(0.20)),
+                        in: shape
+                    )
+            }
         } else {
             fallbackGlass(content: content, shape: shape)
         }
@@ -100,21 +135,20 @@ struct LiquidGlassCardModifier: ViewModifier {
                     if tint != .clear {
                         shape.fill(tint.opacity(0.18))
                     }
-                    // Specular Liquid Glass rim highlight
                     shape.strokeBorder(
                         LinearGradient(
                             colors: [
-                                Color.white.opacity(0.75),
+                                Color.white.opacity(0.82),
                                 Color.white.opacity(0.18),
-                                Color.white.opacity(0.45)
+                                Color.white.opacity(0.48)
                             ],
                             startPoint: .topLeading,
                             endPoint: .bottomTrailing
                         ),
-                        lineWidth: 1.2
+                        lineWidth: 1.25
                     )
                 }
-                .shadow(color: Color.black.opacity(0.06), radius: 14, x: 0, y: 6)
+                .shadow(color: Color.black.opacity(0.07), radius: 14, x: 0, y: 6)
             }
     }
 }
@@ -127,7 +161,12 @@ struct LiquidGlassPillModifier: ViewModifier {
         #if compiler(>=6.2)
         if #available(iOS 26.0, *) {
             content
-                .glassEffect(.regular.tint(tint.opacity(0.22)).interactive(), in: shape)
+                .glassEffect(
+                    tint == .clear
+                        ? .regular.interactive()
+                        : .regular.tint(tint.opacity(0.25)).interactive(),
+                    in: shape
+                )
         } else {
             fallbackPill(content: content, shape: shape)
         }
@@ -145,10 +184,20 @@ struct LiquidGlassPillModifier: ViewModifier {
                     if tint != .clear {
                         shape.fill(tint.opacity(0.24))
                     }
-                    shape.strokeBorder(Color.white.opacity(0.65), lineWidth: 1.1)
+                    shape.strokeBorder(Color.white.opacity(0.70), lineWidth: 1.1)
                 }
-                .shadow(color: Color.black.opacity(0.05), radius: 8, x: 0, y: 3)
+                .shadow(color: Color.black.opacity(0.06), radius: 8, x: 0, y: 3)
             }
+    }
+}
+
+/// Tactile bouncy spring press effect for interactive Glass Cards
+struct GlassCardPressStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.955 : 1.0)
+            .opacity(configuration.isPressed ? 0.94 : 1.0)
+            .animation(.spring(response: 0.26, dampingFraction: 0.62), value: configuration.isPressed)
     }
 }
 
@@ -156,9 +205,10 @@ extension View {
     func liquidGlassCard(
         tint: Color = .clear,
         cornerRadius: CGFloat = 24,
-        padding: CGFloat = 16
+        padding: CGFloat = 16,
+        interactive: Bool = false
     ) -> some View {
-        modifier(LiquidGlassCardModifier(tint: tint, cornerRadius: cornerRadius, padding: padding))
+        modifier(LiquidGlassCardModifier(tint: tint, cornerRadius: cornerRadius, padding: padding, interactive: interactive))
     }
 
     func liquidGlassPill(tint: Color = .clear) -> some View {

@@ -55,7 +55,7 @@ struct SuperAppHubView: View {
                                     isLive: true
                                 )
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(GlassCardPressStyle())
 
                             NavigationLink {
                                 MarketPricesView()
@@ -69,7 +69,7 @@ struct SuperAppHubView: View {
                                     isLive: true
                                 )
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(GlassCardPressStyle())
 
                             NavigationLink {
                                 WeatherView()
@@ -83,7 +83,7 @@ struct SuperAppHubView: View {
                                     isLive: true
                                 )
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(GlassCardPressStyle())
 
                             NavigationLink {
                                 TasksAndHabitsView()
@@ -97,7 +97,7 @@ struct SuperAppHubView: View {
                                     isLive: true
                                 )
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(GlassCardPressStyle())
 
                             NavigationLink {
                                 DateConverterView()
@@ -111,7 +111,7 @@ struct SuperAppHubView: View {
                                     isLive: true
                                 )
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(GlassCardPressStyle())
 
                             NavigationLink {
                                 SettingsScreen()
@@ -125,7 +125,7 @@ struct SuperAppHubView: View {
                                     isLive: false
                                 )
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(GlassCardPressStyle())
                         }
                     }
                     .padding(.horizontal, 16)
@@ -175,6 +175,6 @@ struct SuperAppHubView: View {
                 )
         }
         .frame(maxWidth: .infinity, minHeight: 168, alignment: .topLeading)
-        .liquidGlassCard(tint: tint, cornerRadius: 22, padding: 14)
+        .liquidGlassCard(tint: tint, cornerRadius: 22, padding: 14, interactive: true)
     }
 }
