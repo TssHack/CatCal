@@ -1,0 +1,6 @@
+version: 1
+bundleID: com.ehsanfazli.catcal
+displayName: CatCal
+product: CatCal
+deploymentTarget: "17.0"
+infoPath: Info.plist
