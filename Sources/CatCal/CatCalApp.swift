@@ -30,6 +30,9 @@ struct CatCalApp: App {
     @StateObject private var holidayStore = HolidayStore()
     @StateObject private var eventStore = EventStore()
     @StateObject private var metroStore = TabrizMetroStore()
+    @StateObject private var marketStore = MarketPriceStore()
+    @StateObject private var weatherStore = WeatherStore()
+    @StateObject private var taskHabitStore = TaskHabitStore()
 
     var body: some Scene {
         WindowGroup {
@@ -38,6 +41,9 @@ struct CatCalApp: App {
                 .environmentObject(holidayStore)
                 .environmentObject(eventStore)
                 .environmentObject(metroStore)
+                .environmentObject(marketStore)
+                .environmentObject(weatherStore)
+                .environmentObject(taskHabitStore)
                 .environment(\.layoutDirection, settings.language.layoutDirection)
                 .environment(\.locale, settings.language.locale)
         }
