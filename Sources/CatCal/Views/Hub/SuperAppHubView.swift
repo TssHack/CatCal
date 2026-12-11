@@ -100,6 +100,20 @@ struct SuperAppHubView: View {
                             .buttonStyle(GlassCardPressStyle())
 
                             NavigationLink {
+                                CountdownsView()
+                            } label: {
+                                hubCard(
+                                    icon: "timer",
+                                    title: lang == .fa ? "روزشمارها" : "Countdowns",
+                                    subtitle: lang == .fa ? "نوروز، کریسمس، یلدا و روزشمار شخصی" : "Nowruz, Christmas, Yalda & custom",
+                                    badge: lang == .fa ? "زنده ✨" : "Live ✨",
+                                    tint: CatCalPalette.babyPink,
+                                    isLive: true
+                                )
+                            }
+                            .buttonStyle(GlassCardPressStyle())
+
+                            NavigationLink {
                                 DateConverterView()
                             } label: {
                                 hubCard(

@@ -124,6 +124,10 @@ struct CatCalApp: App {
     @StateObject private var taskHabitStore = TaskHabitStore()
     @StateObject private var locationManager = LocationManager()
 
+    init() {
+        NotificationManager.shared.configure()
+    }
+
     var body: some Scene {
         WindowGroup {
             MainTabView()
