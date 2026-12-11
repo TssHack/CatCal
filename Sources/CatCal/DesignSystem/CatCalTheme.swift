@@ -76,6 +76,8 @@ struct PastelGlassBackground: View {
                     }
                 }
             }
+
+            SeasonalParticlesView(mode: settings.seasonalEffect)
         }
     }
 }

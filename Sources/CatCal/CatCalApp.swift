@@ -83,6 +83,9 @@ final class AppSettings: ObservableObject {
     @Published var ambientAccent: AmbientAccentStyle {
         didSet { UserDefaults.standard.set(ambientAccent.rawValue, forKey: "catcal_ambient_accent") }
     }
+    @Published var seasonalEffect: SeasonalEffectMode {
+        didSet { UserDefaults.standard.set(seasonalEffect.rawValue, forKey: "catcal_seasonal_effect") }
+    }
     @Published var userName: String {
         didSet { UserDefaults.standard.set(userName, forKey: "catcal_user_name") }
     }
@@ -102,6 +105,9 @@ final class AppSettings: ObservableObject {
 
         let savedAccent = UserDefaults.standard.string(forKey: "catcal_ambient_accent") ?? AmbientAccentStyle.pureApple.rawValue
         self.ambientAccent = AmbientAccentStyle(rawValue: savedAccent) ?? .pureApple
+
+        let savedSeason = UserDefaults.standard.string(forKey: "catcal_seasonal_effect") ?? SeasonalEffectMode.auto.rawValue
+        self.seasonalEffect = SeasonalEffectMode(rawValue: savedSeason) ?? .auto
 
         self.userName = UserDefaults.standard.string(forKey: "catcal_user_name") ?? ""
 

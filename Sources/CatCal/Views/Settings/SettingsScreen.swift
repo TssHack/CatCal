@@ -104,6 +104,36 @@ struct SettingsScreen: View {
                                     }
                                 }
                             }
+
+                            Divider()
+
+                            Text(lang == .fa ? "افکت بارش فصلی (برگ پاییزی، برف، شکوفه)" : "Seasonal Falling Effect (Blossoms, Leaves, Snow)")
+                                .font(.caption.weight(.bold))
+                                .foregroundStyle(.secondary)
+
+                            ScrollView(.horizontal, showsIndicators: false) {
+                                HStack(spacing: 8) {
+                                    ForEach(SeasonalEffectMode.allCases) { sMode in
+                                        let isSelected = settings.seasonalEffect == sMode
+                                        Button {
+                                            withAnimation(.spring(response: 0.3)) {
+                                                settings.seasonalEffect = sMode
+                                            }
+                                        } label: {
+                                            Text(sMode.label(lang: lang))
+                                                .font(.caption.weight(.bold))
+                                                .foregroundStyle(isSelected ? .white : .primary)
+                                                .padding(.horizontal, 12)
+                                                .padding(.vertical, 8)
+                                                .background(
+                                                    isSelected ? Color.accentColor : Color.primary.opacity(0.06),
+                                                    in: Capsule()
+                                                )
+                                        }
+                                        .buttonStyle(.plain)
+                                    }
+                                }
+                            }
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .liquidGlassCard(cornerRadius: 22, padding: 16)

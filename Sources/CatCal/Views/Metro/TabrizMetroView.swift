@@ -28,6 +28,8 @@ struct TabrizMetroView: View {
     @State private var toIndex: Int = 10    // Meydan-e Sa'at
     @State private var now: Date = Date()
     @State private var pulse = false
+    @State private var walkingRoute: MKRoute? = nil
+    @State private var isCalculatingWalk = false
     @State private var favoriteIndices: Set<Int> = {
         let saved = UserDefaults.standard.array(forKey: "catcal_metro_favs") as? [Int] ?? [0, 6, 7, 10]
         return Set(saved)
@@ -665,6 +667,11 @@ struct TabrizMetroView: View {
                             .stroke(Color.green, lineWidth: 6)
                     }
 
+                    if let walk = walkingRoute {
+                        MapPolyline(walk.polyline)
+                            .stroke(Color.orange, style: StrokeStyle(lineWidth: 4.5, lineCap: .round, dash: [8, 6]))
+                    }
+
                     ForEach(metroStore.stations) { st in
                         if let geo = metroStore.geoById[st.id] {
                             let isSelected = st.index == selectedStationIndex
@@ -806,6 +813,46 @@ struct TabrizMetroView: View {
                                 .font(.caption2)
                                 .foregroundStyle(.secondary)
                         }
+
+                        // Real MKDirections Walking Route on Map
+                        HStack(spacing: 8) {
+                            Button {
+                                calculateWalkingRoute(to: st)
+                            } label: {
+                                HStack(spacing: 5) {
+                                    if isCalculatingWalk {
+                                        ProgressView().controlSize(.mini)
+                                    } else {
+                                        Image(systemName: "figure.walk")
+                                    }
+                                    if let w = walkingRoute {
+                                        let wMin = max(1, Int(ceil(w.expectedTravelTime / 60)))
+                                        Text(lang == .fa ? "مسیر پیاده: \(AppStrings.formatNumber(wMin, lang: .fa)) دق" : "Walk: \(wMin)m")
+                                    } else {
+                                        Text(lang == .fa ? "مسیریابی پیاده روی نقشه" : "Show Walking Route")
+                                    }
+                                }
+                                .font(.caption2.weight(.bold))
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 6)
+                                .background(Color.orange.opacity(0.20), in: Capsule())
+                            }
+
+                            if let geo = selectedGeo {
+                                Button {
+                                    let placemark = MKPlacemark(coordinate: geo.coordinate)
+                                    let item = MKMapItem(placemark: placemark)
+                                    item.name = st.localizedName(lang: lang)
+                                    item.openInMaps(launchOptions: [MKLaunchOptionsDirectionsModeKey: MKLaunchOptionsDirectionsModeWalking])
+                                } label: {
+                                    Label(lang == .fa ? "Apple Maps" : "Maps", systemImage: "arrow.triangle.turn.up.right.diamond.fill")
+                                        .font(.caption2.weight(.bold))
+                                        .padding(.horizontal, 10)
+                                        .padding(.vertical, 6)
+                                        .background(Color.accentColor.opacity(0.16), in: Capsule())
+                                }
+                            }
+                        }
                     }
                     .liquidGlassCard(cornerRadius: 18, padding: 12)
                     .padding(10)
@@ -827,6 +874,32 @@ struct TabrizMetroView: View {
         return (lo...hi).compactMap { idx in
             guard metroStore.stations.indices.contains(idx) else { return nil }
             return metroStore.geoById[metroStore.stations[idx].id]?.coordinate
+        }
+    }
+
+    private func calculateWalkingRoute(to station: MetroStation) {
+        locationManager.requestLocation()
+        guard let userLoc = locationManager.userLocation,
+              let geo = metroStore.geoById[station.id] else {
+            return
+        }
+        isCalculatingWalk = true
+        let req = MKDirections.Request()
+        req.source = MKMapItem(placemark: MKPlacemark(coordinate: userLoc.coordinate))
+        req.destination = MKMapItem(placemark: MKPlacemark(coordinate: geo.coordinate))
+        req.transportType = .walking
+
+        MKDirections(request: req).calculate { response, _ in
+            DispatchQueue.main.async {
+                self.isCalculatingWalk = false
+                if let route = response?.routes.first {
+                    withAnimation {
+                        self.walkingRoute = route
+                        let rect = route.polyline.boundingMapRect
+                        self.mapCamera = .rect(rect.insetBy(dx: -rect.size.width * 0.25, dy: -rect.size.height * 0.25))
+                    }
+                }
+            }
         }
     }
 }
