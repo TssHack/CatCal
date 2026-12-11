@@ -1,0 +1,6 @@
+<resources>
+    <string name="app_name">CatCal</string>
+    <string name="widget_date_name">CatCal • تقویم شمسی</string>
+    <string name="widget_metro_name">CatCal • مترو تبریز</string>
+    <string name="widget_countdown_name">CatCal • روزشمار مناسبت‌ها</string>
+</resources>
