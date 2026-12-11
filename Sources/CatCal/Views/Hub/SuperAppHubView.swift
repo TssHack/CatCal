@@ -20,28 +20,28 @@ struct SuperAppHubView: View {
                         // Hub Hero Banner
                         HStack(spacing: 12) {
                             CatBlobView(
-                                catColor: .lime,
+                                catColor: settings.mascotColor,
                                 expression: .excited,
                                 accessory: .crown
                             )
-                            .frame(width: 74, height: 74)
+                            .frame(width: 72, height: 72)
 
                             VStack(alignment: .leading, spacing: 4) {
                                 Text(AppStrings.hubTitle(lang))
                                     .font(.title3.weight(.black))
                                 Text(
                                     lang == .fa
-                                        ? "همه ابزارهای روزمره ایرانی با طراحی Liquid Glass"
-                                        : "All your daily Iranian tools in Liquid Glass"
+                                        ? "جعبه ابزار روزمره، سلامتی، مترو و تقویم ایرانی"
+                                        : "Your everyday Persian calendar, wellness & city toolkit"
                                 )
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                             }
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .liquidGlassCard(tint: CatCalPalette.lime, cornerRadius: 24, padding: 16)
+                        .liquidGlassCard(cornerRadius: 24, padding: 16)
 
-                        // Live Super-App Modules Grid
+                        // Super-App Modules Grid
                         LazyVGrid(columns: columns, spacing: 14) {
                             NavigationLink {
                                 TabrizMetroView()
@@ -49,38 +49,9 @@ struct SuperAppHubView: View {
                                 hubCard(
                                     icon: "tram.fill",
                                     title: lang == .fa ? "مترو تبریز" : "Tabriz Metro",
-                                    subtitle: lang == .fa ? "زمان‌بندی زنده خط ۱، مسیریاب و نقشه" : "Live Line 1 schedule, route & map",
-                                    badge: lang == .fa ? "فعال • خط ۱ ✨" : "Live • Line 1 ✨",
-                                    tint: CatCalPalette.skyBlue,
-                                    isLive: true
-                                )
-                            }
-                            .buttonStyle(GlassCardPressStyle())
-
-                            NavigationLink {
-                                MarketPricesView()
-                            } label: {
-                                hubCard(
-                                    icon: "dollarsign.circle.fill",
-                                    title: lang == .fa ? "تتر، ارز و طلا" : "USDT & Gold",
-                                    subtitle: lang == .fa ? "نرخ زنده نوبیتکس + مبدل سریع تومان" : "Live Nobitex rates + Toman converter",
-                                    badge: lang == .fa ? "زنده ✨" : "Live ✨",
-                                    tint: CatCalPalette.butterCream,
-                                    isLive: true
-                                )
-                            }
-                            .buttonStyle(GlassCardPressStyle())
-
-                            NavigationLink {
-                                WeatherView()
-                            } label: {
-                                hubCard(
-                                    icon: "cloud.sun.fill",
-                                    title: lang == .fa ? "آب و هوا" : "Weather",
-                                    subtitle: lang == .fa ? "تبریز و شهرهای ایران + پیش‌بینی ۵ روزه" : "Tabriz & Iran cities + 5-day forecast",
-                                    badge: lang == .fa ? "زنده ✨" : "Live ✨",
-                                    tint: CatCalPalette.lilac,
-                                    isLive: true
+                                    subtitle: lang == .fa ? "زمان‌بندی زنده، نقشه GPS و مسیریابی" : "Live Line 1, GPS & walking route",
+                                    badge: lang == .fa ? "خط ۱ ✨" : "Line 1 ✨",
+                                    tint: CatCalPalette.skyBlue
                                 )
                             }
                             .buttonStyle(GlassCardPressStyle())
@@ -90,11 +61,10 @@ struct SuperAppHubView: View {
                             } label: {
                                 hubCard(
                                     icon: "checklist",
-                                    title: lang == .fa ? "کارها و عادت‌ساز" : "Tasks & Habits",
-                                    subtitle: lang == .fa ? "تودولیست روزانه و استریک عادت‌ها" : "Daily to-do & habit streak coach",
-                                    badge: lang == .fa ? "فعال ✨" : "Active ✨",
-                                    tint: CatCalPalette.lime,
-                                    isLive: true
+                                    title: lang == .fa ? "تایم‌لاین و عادت‌ها" : "Timeline & Habits",
+                                    subtitle: lang == .fa ? "برنامه روزانه، ماتریس ۷روزه و پومودورو" : "Daily timeline, 7-day habits & focus",
+                                    badge: lang == .fa ? "حرفه‌ای ✨" : "Pro ✨",
+                                    tint: CatCalPalette.lime
                                 )
                             }
                             .buttonStyle(GlassCardPressStyle())
@@ -107,8 +77,72 @@ struct SuperAppHubView: View {
                                     title: lang == .fa ? "روزشمارها" : "Countdowns",
                                     subtitle: lang == .fa ? "نوروز، کریسمس، یلدا و روزشمار شخصی" : "Nowruz, Christmas, Yalda & custom",
                                     badge: lang == .fa ? "زنده ✨" : "Live ✨",
-                                    tint: CatCalPalette.babyPink,
-                                    isLive: true
+                                    tint: CatCalPalette.babyPink
+                                )
+                            }
+                            .buttonStyle(GlassCardPressStyle())
+
+                            NavigationLink {
+                                WeatherView()
+                            } label: {
+                                hubCard(
+                                    icon: "cloud.sun.fill",
+                                    title: lang == .fa ? "آب و هوا" : "Weather",
+                                    subtitle: lang == .fa ? "تبریز و شهرهای ایران + پیش‌بینی ۵ روزه" : "Tabriz & Iran cities + 5-day forecast",
+                                    badge: lang == .fa ? "زنده" : "Live",
+                                    tint: CatCalPalette.lilac
+                                )
+                            }
+                            .buttonStyle(GlassCardPressStyle())
+
+                            NavigationLink {
+                                MoodJournalView()
+                            } label: {
+                                hubCard(
+                                    icon: "heart.text.square.fill",
+                                    title: lang == .fa ? "دفترچه حال‌و‌هوا" : "Mood Journal",
+                                    subtitle: lang == .fa ? "ثبت مود روزانه با گربه و یادداشت شکرگزاری" : "Daily cat mood check-in & notes",
+                                    badge: lang == .fa ? "جدید ✨" : "New ✨",
+                                    tint: CatCalPalette.babyPink
+                                )
+                            }
+                            .buttonStyle(GlassCardPressStyle())
+
+                            NavigationLink {
+                                HydrationView()
+                            } label: {
+                                hubCard(
+                                    icon: "drop.fill",
+                                    title: lang == .fa ? "آب‌رسانی روزانه" : "Hydration",
+                                    subtitle: lang == .fa ? "شمارنده لیوان آب با موج زنده و آمار ۷روزه" : "Water wave tracker & 7-day chart",
+                                    badge: lang == .fa ? "جدید ✨" : "New ✨",
+                                    tint: CatCalPalette.skyBlue
+                                )
+                            }
+                            .buttonStyle(GlassCardPressStyle())
+
+                            NavigationLink {
+                                PrayerTimesView()
+                            } label: {
+                                hubCard(
+                                    icon: "moon.stars.fill",
+                                    title: lang == .fa ? "اوقات شرعی" : "Prayer Times",
+                                    subtitle: lang == .fa ? "محاسبه دقیق آفلاین (ژئوفیزیک تهران)" : "Offline Tehran Geophysics times",
+                                    badge: lang == .fa ? "آفلاین" : "Offline",
+                                    tint: CatCalPalette.butterCream
+                                )
+                            }
+                            .buttonStyle(GlassCardPressStyle())
+
+                            NavigationLink {
+                                ShareCardView()
+                            } label: {
+                                hubCard(
+                                    icon: "sparkles.rectangle.stack.fill",
+                                    title: lang == .fa ? "کارت تبریک گربه‌ای" : "Cat Card Studio",
+                                    subtitle: lang == .fa ? "ساخت و ارسال کارت تبریک ۱۰۸۰×۱۰۸۰" : "Create & share 1080×1080 cards",
+                                    badge: lang == .fa ? "اشتراک‌گذاری" : "Share",
+                                    tint: CatCalPalette.lilac
                                 )
                             }
                             .buttonStyle(GlassCardPressStyle())
@@ -120,9 +154,8 @@ struct SuperAppHubView: View {
                                     icon: "calendar.badge.clock",
                                     title: lang == .fa ? "تبدیل تاریخ و سن" : "Date & Age",
                                     subtitle: lang == .fa ? "تبدیل شمسی/میلادی/قمری و محاسبه سن" : "Jalali ↔ Gregorian & Age Calc",
-                                    badge: lang == .fa ? "فعال ✨" : "Active ✨",
-                                    tint: CatCalPalette.skyBlue,
-                                    isLive: true
+                                    badge: lang == .fa ? "ابزار" : "Tool",
+                                    tint: CatCalPalette.lime
                                 )
                             }
                             .buttonStyle(GlassCardPressStyle())
@@ -133,10 +166,9 @@ struct SuperAppHubView: View {
                                 hubCard(
                                     icon: "gearshape.fill",
                                     title: lang == .fa ? "تنظیمات و تم" : "Settings",
-                                    subtitle: lang == .fa ? "زبان فارسی/انگلیسی، رنگ گربه و نوتیف" : "Language, mascot color & alerts",
+                                    subtitle: lang == .fa ? "دارک/لایت، بارش ۴فصل، نام و نوتیف" : "Dark/Light, seasons, name & alerts",
                                     badge: lang == .fa ? "شخصی‌سازی" : "Customize",
-                                    tint: CatCalPalette.babyPink,
-                                    isLive: false
+                                    tint: CatCalPalette.butterCream
                                 )
                             }
                             .buttonStyle(GlassCardPressStyle())
@@ -155,15 +187,14 @@ struct SuperAppHubView: View {
         title: String,
         subtitle: String,
         badge: String,
-        tint: Color,
-        isLive: Bool
+        tint: Color
     ) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             Image(systemName: icon)
                 .font(.title2.weight(.bold))
                 .foregroundStyle(CatCalPalette.ink)
                 .frame(width: 44, height: 44)
-                .background(tint.opacity(0.75), in: RoundedRectangle(cornerRadius: 14))
+                .background(tint.opacity(0.72), in: RoundedRectangle(cornerRadius: 14))
 
             Text(title)
                 .font(.headline.weight(.bold))
@@ -178,16 +209,13 @@ struct SuperAppHubView: View {
             Spacer(minLength: 4)
 
             Text(badge)
-                .font(.caption2.weight(.heavy))
-                .foregroundStyle(isLive ? CatCalPalette.ink : .secondary)
+                .font(.caption2.weight(.bold))
+                .foregroundStyle(.secondary)
                 .padding(.horizontal, 9)
                 .padding(.vertical, 4)
-                .background(
-                    isLive ? CatCalPalette.lime.opacity(0.85) : Color.primary.opacity(0.06),
-                    in: Capsule()
-                )
+                .background(Color.primary.opacity(0.06), in: Capsule())
         }
-        .frame(maxWidth: .infinity, minHeight: 168, alignment: .topLeading)
+        .frame(maxWidth: .infinity, minHeight: 164, alignment: .topLeading)
         .liquidGlassCard(tint: tint, cornerRadius: 22, padding: 14, interactive: true)
     }
 }

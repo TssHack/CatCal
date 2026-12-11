@@ -125,9 +125,10 @@ struct CatCalApp: App {
     @StateObject private var holidayStore = HolidayStore()
     @StateObject private var eventStore = EventStore()
     @StateObject private var metroStore = TabrizMetroStore()
-    @StateObject private var marketStore = MarketPriceStore()
     @StateObject private var weatherStore = WeatherStore()
     @StateObject private var taskHabitStore = TaskHabitStore()
+    @StateObject private var moodJournalStore = MoodJournalStore()
+    @StateObject private var hydrationStore = HydrationStore()
     @StateObject private var locationManager = LocationManager()
 
     init() {
@@ -141,9 +142,10 @@ struct CatCalApp: App {
                 .environmentObject(holidayStore)
                 .environmentObject(eventStore)
                 .environmentObject(metroStore)
-                .environmentObject(marketStore)
                 .environmentObject(weatherStore)
                 .environmentObject(taskHabitStore)
+                .environmentObject(moodJournalStore)
+                .environmentObject(hydrationStore)
                 .environmentObject(locationManager)
                 .preferredColorScheme(settings.appearanceMode.colorScheme)
                 .tint(settings.ambientAccent.accentColor)
