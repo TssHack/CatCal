@@ -277,17 +277,21 @@ struct CalendarScreen: View {
                         }
                         .liquidGlassCard(cornerRadius: 24, padding: 16)
 
-                        // 4. All Official Holidays in Displayed Month
-                        if !monthHolidays.isEmpty {
+                        // 4. All Official Holidays & Cultural Occasions in Displayed Month
+                        let monthCultural = CulturalOccasion.persianCulturalDefaults
+                            .filter { !$0.isGregorian && $0.month == displayMonth }
+                            .sorted { $0.day < $1.day }
+
+                        if !monthHolidays.isEmpty || !monthCultural.isEmpty {
                             VStack(alignment: .leading, spacing: 10) {
                                 Label(
                                     lang == .fa
-                                        ? "تعطیلات رسمی \(AppStrings.jalaliMonthName(displayMonth, lang: .fa))"
-                                        : "\(AppStrings.jalaliMonthName(displayMonth, lang: .en)) Public Holidays",
+                                        ? "مناسبت‌ها و تعطیلات \(AppStrings.jalaliMonthName(displayMonth, lang: .fa))"
+                                        : "\(AppStrings.jalaliMonthName(displayMonth, lang: .en)) Holidays & Occasions",
                                     systemImage: "calendar.badge.exclamationmark"
                                 )
                                 .font(.subheadline.weight(.black))
-                                .foregroundStyle(CatCalPalette.holidayRed)
+                                .foregroundStyle(.primary)
 
                                 ForEach(monthHolidays) { h in
                                     HStack(spacing: 10) {
@@ -298,6 +302,26 @@ struct CalendarScreen: View {
                                             .background(CatCalPalette.holidayRed, in: Circle())
 
                                         Text(h.localizedName(lang: lang))
+                                            .font(.subheadline.weight(.semibold))
+                                            .foregroundStyle(.primary)
+
+                                        Spacer()
+
+                                        Text(AppStrings.officialHoliday(lang))
+                                            .font(.caption2.weight(.bold))
+                                            .foregroundStyle(CatCalPalette.holidayRed)
+                                    }
+                                }
+
+                                ForEach(monthCultural) { occ in
+                                    HStack(spacing: 10) {
+                                        Text(AppStrings.formatNumber(occ.day, lang: lang))
+                                            .font(.caption.weight(.black))
+                                            .foregroundStyle(.white)
+                                            .frame(width: 28, height: 28)
+                                            .background(Color.purple, in: Circle())
+
+                                        Text(occ.localizedName(lang: lang))
                                             .font(.subheadline.weight(.medium))
                                             .foregroundStyle(.primary)
 
@@ -305,7 +329,7 @@ struct CalendarScreen: View {
                                     }
                                 }
                             }
-                            .liquidGlassCard(tint: CatCalPalette.babyPink, cornerRadius: 24, padding: 16)
+                            .liquidGlassCard(cornerRadius: 24, padding: 16)
                         }
                     }
                     .padding(.horizontal, 16)

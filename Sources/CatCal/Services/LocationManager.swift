@@ -27,6 +27,7 @@ struct NearestStationResult {
 @MainActor
 final class LocationManager: NSObject, ObservableObject, CLLocationManagerDelegate {
     private let manager = CLLocationManager()
+    private var hasAskedOnce = false
 
     @Published var userLocation: CLLocation? = nil
     @Published var authorizationStatus: CLAuthorizationStatus = .notDetermined
@@ -35,15 +36,46 @@ final class LocationManager: NSObject, ObservableObject, CLLocationManagerDelega
         super.init()
         manager.delegate = self
         manager.desiredAccuracy = kCLLocationAccuracyHundredMeters
+        manager.distanceFilter = 150
         authorizationStatus = manager.authorizationStatus
+
+        // Auto-start silently if already authorized — never asks again!
+        if authorizationStatus == .authorizedWhenInUse || authorizationStatus == .authorizedAlways {
+            manager.startUpdatingLocation()
+            if let cached = manager.location {
+                userLocation = cached
+            }
+        }
+    }
+
+    /// Automatically uses existing permission or requests once cleanly without nagging
+    func autoStartIfPossible() {
+        switch manager.authorizationStatus {
+        case .authorizedWhenInUse, .authorizedAlways:
+            manager.startUpdatingLocation()
+            if let cached = manager.location {
+                userLocation = cached
+            }
+        case .notDetermined:
+            if !hasAskedOnce {
+                hasAskedOnce = true
+                manager.requestWhenInUseAuthorization()
+            }
+        default:
+            break
+        }
     }
 
     func requestLocation() {
         switch manager.authorizationStatus {
         case .notDetermined:
+            hasAskedOnce = true
             manager.requestWhenInUseAuthorization()
         case .authorizedWhenInUse, .authorizedAlways:
             manager.startUpdatingLocation()
+            if let cached = manager.location {
+                userLocation = cached
+            }
         default:
             break
         }
@@ -78,6 +110,9 @@ final class LocationManager: NSObject, ObservableObject, CLLocationManagerDelega
             self.authorizationStatus = status
             if status == .authorizedWhenInUse || status == .authorizedAlways {
                 manager.startUpdatingLocation()
+                if let cached = manager.location {
+                    self.userLocation = cached
+                }
             }
         }
     }

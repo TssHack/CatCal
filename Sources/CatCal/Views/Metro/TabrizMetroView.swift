@@ -22,6 +22,7 @@ struct TabrizMetroView: View {
 
     @State private var activeTab: MetroTab = .nextTrain
     @State private var localStationIndex: Int = 7 // Abrasan default
+    @State private var userPickedStationManually = false
     @State private var direction: MetroDirection = .eylGoliToNoor
     @State private var scheduleMode: MetroScheduleMode = .auto
     @State private var fromIndex: Int = 0   // Eyl Goli
@@ -48,7 +49,8 @@ struct TabrizMetroView: View {
         externalStationIndex?.wrappedValue ?? localStationIndex
     }
 
-    private func setStationIndex(_ idx: Int) {
+    private func setStationIndex(_ idx: Int, manual: Bool = true) {
+        if manual { userPickedStationManually = true }
         #if canImport(UIKit)
         UIImpactFeedbackGenerator(style: .light).impactOccurred()
         #endif
@@ -247,7 +249,22 @@ struct TabrizMetroView: View {
         }
         .navigationTitle(lang == .fa ? "مترو تبریز" : "Tabriz Metro")
         .navigationBarTitleDisplayMode(.inline)
-        .onAppear { pulse = true }
+        .onAppear {
+            pulse = true
+            locationManager.autoStartIfPossible()
+            if !userPickedStationManually,
+               let n = locationManager.nearestStation(stations: metroStore.stations, geoById: metroStore.geoById) {
+                setStationIndex(n.station.index, manual: false)
+                fromIndex = n.station.index
+            }
+        }
+        .onChange(of: locationManager.userLocation) { _, _ in
+            if !userPickedStationManually,
+               let n = locationManager.nearestStation(stations: metroStore.stations, geoById: metroStore.geoById) {
+                setStationIndex(n.station.index, manual: false)
+                fromIndex = n.station.index
+            }
+        }
         .onReceive(ticker) { date in now = date }
     }
 

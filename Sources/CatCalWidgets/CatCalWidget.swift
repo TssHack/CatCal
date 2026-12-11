@@ -1,7 +1,156 @@
 import WidgetKit
 import SwiftUI
+import AppIntents
+import CoreLocation
 
+// ============================================================================
+// MARK: - AppIntents for Customizable Widgets (Long-Press -> Edit Widget!)
+// ============================================================================
+
+enum WidgetMetroStationOption: String, AppEnum {
+    case autoNearest
+    case eylGoli
+    case sahand
+    case emamReza
+    case khayyam
+    case bahman29
+    case ostadShahriar
+    case daneshgah
+    case abrasan
+    case salarMelli
+    case shahidBeheshti
+    case meydanSaat
+    case meydanKohan
+    case qonqa
+    case gazran
+    case laleh
+    case emamHossein
+    case shahidBakri
+    case noor
+
+    static var typeDisplayRepresentation: TypeDisplayRepresentation = "ایستگاه مترو"
+
+    static var caseDisplayRepresentations: [WidgetMetroStationOption: DisplayRepresentation] = [
+        .autoNearest:    "📍 خودکار (نزدیک‌ترین ایستگاه)",
+        .eylGoli:        "ائل گؤلی",
+        .sahand:         "سهند",
+        .emamReza:       "امام رضا (ع)",
+        .khayyam:        "خیام",
+        .bahman29:       "۲۹ بهمن",
+        .ostadShahriar:  "استاد شهریار",
+        .daneshgah:      "دانشگاه",
+        .abrasan:        "آبرسان",
+        .salarMelli:     "سالار ملی (قطب)",
+        .shahidBeheshti: "شهید بهشتی",
+        .meydanSaat:     "میدان ساعت",
+        .meydanKohan:    "میدان کهن",
+        .qonqa:          "قونقا",
+        .gazran:         "گازران",
+        .laleh:          "لاله",
+        .emamHossein:    "امام حسین (ع)",
+        .shahidBakri:    "شهید باکری",
+        .noor:           "نور"
+    ]
+
+    var stationIndex: Int? {
+        switch self {
+        case .autoNearest:    return nil
+        case .eylGoli:        return 0
+        case .sahand:         return 1
+        case .emamReza:       return 2
+        case .khayyam:        return 3
+        case .bahman29:       return 4
+        case .ostadShahriar:  return 5
+        case .daneshgah:      return 6
+        case .abrasan:        return 7
+        case .salarMelli:     return 8
+        case .shahidBeheshti: return 9
+        case .meydanSaat:     return 10
+        case .meydanKohan:    return 11
+        case .qonqa:          return 12
+        case .gazran:         return 13
+        case .laleh:          return 14
+        case .emamHossein:    return 15
+        case .shahidBakri:    return 16
+        case .noor:           return 17
+        }
+    }
+}
+
+struct MetroWidgetConfigIntent: WidgetConfigurationIntent {
+    static var title: LocalizedStringResource = "تنظیمات ویجت مترو تبریز"
+    static var description = IntentDescription("ایستگاه مورد نظر یا حالت خودکار نزدیک‌ترین ایستگاه را انتخاب کنید.")
+
+    @Parameter(title: "ایستگاه", default: .autoNearest)
+    var station: WidgetMetroStationOption
+}
+
+enum WidgetCatColorOption: String, AppEnum {
+    case skyBlue
+    case babyPink
+    case lime
+    case lilac
+    case butterCream
+
+    static var typeDisplayRepresentation: TypeDisplayRepresentation = "رنگ گربه"
+    static var caseDisplayRepresentations: [WidgetCatColorOption: DisplayRepresentation] = [
+        .skyBlue:     "آبی آسمانی",
+        .babyPink:    "صورتی پاستلی",
+        .lime:        "سبز پاستلی",
+        .lilac:       "یاسی روشن",
+        .butterCream: "زرد کره‌ای"
+    ]
+
+    var color: Color {
+        switch self {
+        case .skyBlue:     return Color(red: 0.71, green: 0.855, blue: 1.0)
+        case .babyPink:    return Color(red: 1.0, green: 0.886, blue: 0.925)
+        case .lime:        return Color(red: 0.886, green: 0.973, blue: 0.722)
+        case .lilac:       return Color(red: 0.96, green: 0.925, blue: 1.0)
+        case .butterCream: return Color(red: 1.0, green: 0.96, blue: 0.84)
+        }
+    }
+}
+
+struct DateWidgetConfigIntent: WidgetConfigurationIntent {
+    static var title: LocalizedStringResource = "تنظیمات ویجت تقویم"
+    static var description = IntentDescription("رنگ گربه پاستلی و نمایش مسکات را شخصی‌سازی کنید.")
+
+    @Parameter(title: "رنگ گربه", default: .skyBlue)
+    var catColor: WidgetCatColorOption
+
+    @Parameter(title: "نمایش گربه مسکات", default: true)
+    var showCat: Bool
+}
+
+enum WidgetCountdownOption: String, AppEnum {
+    case nowruz
+    case christmas
+    case yalda
+    case newYear
+    case sepand
+
+    static var typeDisplayRepresentation: TypeDisplayRepresentation = "مناسبت روزشمار"
+    static var caseDisplayRepresentations: [WidgetCountdownOption: DisplayRepresentation] = [
+        .nowruz:    "🌸 عید نوروز",
+        .christmas: "🎄 کریسمس",
+        .yalda:     "🍉 شب یلدا",
+        .newYear:   "🎆 سال نو میلادی",
+        .sepand:    "💖 سپندارمذگان"
+    ]
+}
+
+struct CountdownWidgetConfigIntent: WidgetConfigurationIntent {
+    static var title: LocalizedStringResource = "تنظیمات ویجت روزشمار"
+    static var description = IntentDescription("مناسبت مورد نظر برای نمایش در ویجت را انتخاب کنید.")
+
+    @Parameter(title: "مناسبت", default: .nowruz)
+    var milestone: WidgetCountdownOption
+}
+
+// ============================================================================
 // MARK: - Unified CatCal Widget Ecosystem Shared Engine
+// ============================================================================
 
 private enum WidgetEcosystem {
     static let persianCal: Calendar = {
@@ -17,6 +166,48 @@ private enum WidgetEcosystem {
     ]
 
     static let weekdayShortFa = ["ش", "ی", "د", "س", "چ", "پ", "ج"]
+
+    // All 18 Tabriz Metro Line 1 Stations (name, lat, lng, fwdOffset, revOffset)
+    static let metroStations: [(nameFa: String, lat: Double, lng: Double, fwd: Int, rev: Int)] = [
+        ("ائل گؤلی",        38.0200988, 46.3636592,  0, 35),
+        ("سهند",            38.0299908, 46.3607778,  2, 33),
+        ("امام رضا",        38.0401212, 46.3555687,  4, 31),
+        ("خیام",            38.0470381, 46.3519889,  6, 29),
+        ("۲۹ بهمن",         38.0542667, 46.3469691,  8, 27),
+        ("استاد شهریار",    38.0606209, 46.3409655, 10, 25),
+        ("دانشگاه",         38.0643922, 46.3301444, 12, 23),
+        ("آبرسان",          38.0671693, 46.3203838, 14, 21),
+        ("سالار ملی (قطب)", 38.0694219, 46.3128293, 16, 19),
+        ("شهید بهشتی",      38.0717971, 46.3047819, 18, 17),
+        ("میدان ساعت",      38.0740624, 46.2969295, 20, 14),
+        ("میدان کهن",       38.0765646, 46.2890562, 23, 12),
+        ("قونقا",           38.0762430, 46.2792660, 25, 10),
+        ("گازران",          38.0675882, 46.2713800, 27,  8),
+        ("لاله",            38.0632221, 46.2617062, 29,  6),
+        ("امام حسین",       38.0564401, 46.2479398, 31,  4),
+        ("شهید باکری",      38.0541455, 46.2407376, 33,  2),
+        ("نور",             38.0517160, 46.2312823, 35,  0)
+    ]
+
+    static func resolveStationIndex(option: WidgetMetroStationOption) -> (index: Int, isAutoGPS: Bool) {
+        if let fixed = option.stationIndex {
+            return (fixed, false)
+        }
+        // Auto-nearest using cached GPS location (via NSWidgetWantsLocation — zero prompts!)
+        if let loc = CLLocationManager().location {
+            var bestIdx = 7 // Abrasan fallback
+            var bestDist = Double.greatestFiniteMagnitude
+            for (i, st) in metroStations.enumerated() {
+                let d = loc.distance(from: CLLocation(latitude: st.lat, longitude: st.lng))
+                if d < bestDist {
+                    bestDist = d
+                    bestIdx = i
+                }
+            }
+            return (bestIdx, true)
+        }
+        return (7, false) // Abrasan default if GPS unavailable
+    }
 
     static func toPersianDigits(_ s: String) -> String {
         let map = ["۰", "۱", "۲", "۳", "۴", "۵", "۶", "۷", "۸", "۹"]
@@ -36,46 +227,72 @@ private enum WidgetEcosystem {
         }
     }
 
-    static func daysUntilNowruz(from date: Date) -> (days: Int, nextYear: Int) {
-        let curYear = persianCal.component(.year, from: date)
-        let targetYear = curYear + 1
-        var c = DateComponents(year: targetYear, month: 1, day: 1)
-        let target = persianCal.date(from: c) ?? date
-        let days = max(0, persianCal.dateComponents([.day], from: persianCal.startOfDay(for: date), to: persianCal.startOfDay(for: target)).day ?? 0)
-        return (days, targetYear)
+    static func countdownInfo(for option: WidgetCountdownOption, from date: Date) -> (titleFa: String, emoji: String, days: Int) {
+        switch option {
+        case .nowruz:
+            let curYear = persianCal.component(.year, from: date)
+            let target = persianCal.date(from: DateComponents(year: curYear + 1, month: 1, day: 1)) ?? date
+            let days = max(0, persianCal.dateComponents([.day], from: persianCal.startOfDay(for: date), to: persianCal.startOfDay(for: target)).day ?? 0)
+            return ("نوروز \(toPersianDigits("\(curYear + 1)"))", "🌸", days)
+
+        case .yalda:
+            return ("شب یلدا", "🍉", daysUntilJalali(month: 9, day: 30, from: date))
+
+        case .sepand:
+            return ("سپندارمذگان", "💖", daysUntilJalali(month: 11, day: 29, from: date))
+
+        case .christmas:
+            return ("کریسمس", "🎄", daysUntilGregorian(month: 12, day: 25, from: date))
+
+        case .newYear:
+            return ("سال نو میلادی", "🎆", daysUntilGregorian(month: 1, day: 1, from: date))
+        }
     }
 
-    static func daysUntilChristmas(from date: Date) -> Int {
+    private static func daysUntilJalali(month: Int, day: Int, from date: Date) -> Int {
+        let y = persianCal.component(.year, from: date)
+        let start = persianCal.startOfDay(for: date)
+        var target = persianCal.date(from: DateComponents(year: y, month: month, day: day)) ?? date
+        if persianCal.startOfDay(for: target) < start {
+            target = persianCal.date(from: DateComponents(year: y + 1, month: month, day: day)) ?? date
+        }
+        return max(0, persianCal.dateComponents([.day], from: start, to: persianCal.startOfDay(for: target)).day ?? 0)
+    }
+
+    private static func daysUntilGregorian(month: Int, day: Int, from date: Date) -> Int {
         var g = Calendar(identifier: .gregorian)
         g.timeZone = TimeZone(identifier: "Asia/Tehran") ?? .current
-        let curYear = g.component(.year, from: date)
-        var target = g.date(from: DateComponents(year: curYear, month: 12, day: 25)) ?? date
-        if g.startOfDay(for: target) < g.startOfDay(for: date) {
-            target = g.date(from: DateComponents(year: curYear + 1, month: 12, day: 25)) ?? date
+        let y = g.component(.year, from: date)
+        let start = g.startOfDay(for: date)
+        var target = g.date(from: DateComponents(year: y, month: month, day: day)) ?? date
+        if g.startOfDay(for: target) < start {
+            target = g.date(from: DateComponents(year: y + 1, month: month, day: day)) ?? date
         }
-        return max(0, g.dateComponents([.day], from: g.startOfDay(for: date), to: g.startOfDay(for: target)).day ?? 0)
+        return max(0, g.dateComponents([.day], from: start, to: g.startOfDay(for: target)).day ?? 0)
     }
 
-    static func nextMetroTimes(for date: Date) -> (toNoor: String, toEylGoli: String, minToNoor: Int?) {
+    static func nextMetroTimes(stationIndex: Int, for date: Date) -> (stationFa: String, toNoor: String, toEylGoli: String, minToNoor: Int?) {
+        let idx = max(0, min(metroStations.count - 1, stationIndex))
+        let st = metroStations[idx]
+
         var g = Calendar(identifier: .gregorian)
         g.timeZone = TimeZone(identifier: "Asia/Tehran") ?? .current
         let comps = g.dateComponents([.hour, .minute, .weekday], from: date)
         let nowMin = (comps.hour ?? 0) * 60 + (comps.minute ?? 0)
         let isFriday = (comps.weekday == 6)
 
-        // Abrasan (index 7): +14m from Eyl Goli; +21m from Noor
         let step = isFriday ? 16 : 15
-        let firstNoor = (isFriday ? 7 * 60 + 30 : 5 * 60 + 55) + 14
-        let lastNoor  = (isFriday ? 20 * 60 + 18 : 20 * 60 + 40) + 14
-        let firstEyl  = (isFriday ? 7 * 60 + 40 : 6 * 60 + 15) + 21
-        let lastEyl   = (isFriday ? 20 * 60 + 44 : 21 * 60 + 15) + 21
+        let firstNoor = (isFriday ? 7 * 60 + 30 : 5 * 60 + 55) + st.fwd
+        let lastNoor  = (isFriday ? 20 * 60 + 18 : 20 * 60 + 40) + st.fwd
+        let firstEyl  = (isFriday ? 7 * 60 + 40 : 6 * 60 + 15) + st.rev
+        let lastEyl   = (isFriday ? 20 * 60 + 44 : 21 * 60 + 15) + st.rev
 
         let nMin = findNext(now: nowMin, first: firstNoor, last: lastNoor, step: step)
         let eMin = findNext(now: nowMin, first: firstEyl, last: lastEyl, step: step)
 
         let nStr = nMin.map { toPersianDigits(String(format: "%02d:%02d", $0 / 60, $0 % 60)) } ?? "پایان"
         let eStr = eMin.map { toPersianDigits(String(format: "%02d:%02d", $0 / 60, $0 % 60)) } ?? "پایان"
-        return (nStr, eStr, nMin.map { max(0, $0 - nowMin) })
+        return (st.nameFa, nStr, eStr, nMin.map { max(0, $0 - nowMin) })
     }
 
     private static func findNext(now: Int, first: Int, last: Int, step: Int) -> Int? {
@@ -144,7 +361,7 @@ struct WidgetCatBlob: View {
 }
 
 // ============================================================================
-// MARK: - 1. Persian Calendar Widget (Lock Screen + Home Screen)
+// MARK: - 1. Customizable Persian Calendar Widget (AppIntentConfiguration)
 // ============================================================================
 
 struct CatCalDateEntry: TimelineEntry {
@@ -155,20 +372,27 @@ struct CatCalDateEntry: TimelineEntry {
     let weekDays: [(label: String, dayNum: String, isToday: Bool, isFriday: Bool)]
     let gregorianShort: String
     let isFriday: Bool
+    let catColor: Color
+    let showCat: Bool
 }
 
-struct CatCalDateProvider: TimelineProvider {
-    func placeholder(in context: Context) -> CatCalDateEntry { makeEntry(for: Date()) }
-    func getSnapshot(in context: Context, completion: @escaping (CatCalDateEntry) -> Void) { completion(makeEntry(for: Date())) }
+struct CatCalDateProvider: AppIntentTimelineProvider {
+    func placeholder(in context: Context) -> CatCalDateEntry {
+        makeEntry(for: Date(), config: DateWidgetConfigIntent())
+    }
 
-    func getTimeline(in context: Context, completion: @escaping (Timeline<CatCalDateEntry>) -> Void) {
+    func snapshot(for configuration: DateWidgetConfigIntent, in context: Context) async -> CatCalDateEntry {
+        makeEntry(for: Date(), config: configuration)
+    }
+
+    func timeline(for configuration: DateWidgetConfigIntent, in context: Context) async -> Timeline<CatCalDateEntry> {
         let now = Date()
         let cal = WidgetEcosystem.persianCal
         let nextMidnight = cal.startOfDay(for: cal.date(byAdding: .day, value: 1, to: now) ?? now.addingTimeInterval(3600))
-        completion(Timeline(entries: [makeEntry(for: now)], policy: .after(nextMidnight)))
+        return Timeline(entries: [makeEntry(for: now, config: configuration)], policy: .after(nextMidnight))
     }
 
-    private func makeEntry(for date: Date) -> CatCalDateEntry {
+    private func makeEntry(for date: Date, config: DateWidgetConfigIntent) -> CatCalDateEntry {
         let cal = WidgetEcosystem.persianCal
         let comps = cal.dateComponents([.year, .month, .day, .weekday], from: date)
         let day = comps.day ?? 1
@@ -200,7 +424,9 @@ struct CatCalDateProvider: TimelineProvider {
             jalaliYear: WidgetEcosystem.toPersianDigits("\(year)"),
             weekDays: strip,
             gregorianShort: df.string(from: date),
-            isFriday: satIdx == 6
+            isFriday: satIdx == 6,
+            catColor: config.catColor.color,
+            showCat: config.showCat
         )
     }
 }
@@ -285,8 +511,10 @@ struct CatCalDateWidgetView: View {
                 }
 
                 Spacer(minLength: 2)
-                WidgetCatBlob(showPinkBow: true)
-                    .frame(width: 80, height: 80)
+                if entry.showCat {
+                    WidgetCatBlob(bodyColor: entry.catColor, showPinkBow: true)
+                        .frame(width: 80, height: 80)
+                }
             }
             .padding(14)
             .containerBackground(.fill.tertiary, for: .widget)
@@ -300,8 +528,10 @@ struct CatCalDateWidgetView: View {
                         .padding(.vertical, 3)
                         .background(.thinMaterial, in: Capsule())
                     Spacer()
-                    WidgetCatBlob(showPinkBow: true)
-                        .frame(width: 40, height: 40)
+                    if entry.showCat {
+                        WidgetCatBlob(bodyColor: entry.catColor, showPinkBow: true)
+                            .frame(width: 40, height: 40)
+                    }
                 }
                 Spacer()
                 Text(entry.jalaliDay)
@@ -322,42 +552,57 @@ struct CatCalDateWidgetView: View {
 struct CatCalDateWidget: Widget {
     let kind = "CatCalDateWidget"
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: kind, provider: CatCalDateProvider()) { entry in
+        AppIntentConfiguration(kind: kind, intent: DateWidgetConfigIntent.self, provider: CatCalDateProvider()) { entry in
             CatCalDateWidgetView(entry: entry)
         }
         .configurationDisplayName("CatCal • تقویم شمسی")
-        .description("تاریخ شمسی، هفته و گربه پاستلی روی لاک‌اسکرین و هوم‌اسکرین")
+        .description("تاریخ شمسی، هفته و گربه قابل شخصی‌سازی روی لاک‌اسکرین و هوم‌اسکرین")
         .supportedFamilies([.accessoryInline, .accessoryCircular, .accessoryRectangular, .systemSmall, .systemMedium])
     }
 }
 
 // ============================================================================
-// MARK: - 2. Tabriz Metro Line 1 Widget (Lock Screen Circular/Rect + Home)
+// MARK: - 2. Customizable Tabriz Metro Widget (Pick Station or Auto-Nearest GPS!)
 // ============================================================================
 
 struct CatCalMetroEntry: TimelineEntry {
     let date: Date
+    let stationFa: String
+    let isAutoGPS: Bool
     let nextToNoor: String
     let nextToEylGoli: String
     let minToNoor: Int?
 }
 
-struct CatCalMetroProvider: TimelineProvider {
-    func placeholder(in context: Context) -> CatCalMetroEntry { makeEntry(for: Date()) }
-    func getSnapshot(in context: Context, completion: @escaping (CatCalMetroEntry) -> Void) { completion(makeEntry(for: Date())) }
+struct CatCalMetroProvider: AppIntentTimelineProvider {
+    func placeholder(in context: Context) -> CatCalMetroEntry {
+        makeEntry(for: Date(), config: MetroWidgetConfigIntent())
+    }
 
-    func getTimeline(in context: Context, completion: @escaping (Timeline<CatCalMetroEntry>) -> Void) {
+    func snapshot(for configuration: MetroWidgetConfigIntent, in context: Context) async -> CatCalMetroEntry {
+        makeEntry(for: Date(), config: configuration)
+    }
+
+    func timeline(for configuration: MetroWidgetConfigIntent, in context: Context) async -> Timeline<CatCalMetroEntry> {
         let now = Date()
         let entries = (0..<18).compactMap { step -> CatCalMetroEntry? in
             guard let t = Calendar.current.date(byAdding: .minute, value: step * 10, to: now) else { return nil }
-            return makeEntry(for: t)
+            return makeEntry(for: t, config: configuration)
         }
-        completion(Timeline(entries: entries, policy: .atEnd))
+        return Timeline(entries: entries, policy: .atEnd)
     }
 
-    private func makeEntry(for date: Date) -> CatCalMetroEntry {
-        let m = WidgetEcosystem.nextMetroTimes(for: date)
-        return CatCalMetroEntry(date: date, nextToNoor: m.toNoor, nextToEylGoli: m.toEylGoli, minToNoor: m.minToNoor)
+    private func makeEntry(for date: Date, config: MetroWidgetConfigIntent) -> CatCalMetroEntry {
+        let resolved = WidgetEcosystem.resolveStationIndex(option: config.station)
+        let m = WidgetEcosystem.nextMetroTimes(stationIndex: resolved.index, for: date)
+        return CatCalMetroEntry(
+            date: date,
+            stationFa: m.stationFa,
+            isAutoGPS: resolved.isAutoGPS,
+            nextToNoor: m.toNoor,
+            nextToEylGoli: m.toEylGoli,
+            minToNoor: m.minToNoor
+        )
     }
 }
 
@@ -381,7 +626,7 @@ struct CatCalMetroWidgetView: View {
 
         case .accessoryRectangular:
             VStack(alignment: .leading, spacing: 2) {
-                Text("🚇 مترو تبریز • آبرسان")
+                Text("\(entry.isAutoGPS ? "📍" : "🚇") \(entry.stationFa)")
                     .font(.caption.weight(.black))
                 Text("به نور: \(entry.nextToNoor)  |  ائل‌گلی: \(entry.nextToEylGoli)")
                     .font(.caption2.weight(.semibold))
@@ -394,11 +639,17 @@ struct CatCalMetroWidgetView: View {
                     Label("مترو تبریز", systemImage: "tram.fill")
                         .font(.caption.weight(.black))
                     Spacer()
-                    Text("آبرسان")
-                        .font(.caption2.weight(.bold))
-                        .padding(.horizontal, 7)
-                        .padding(.vertical, 3)
-                        .background(.thinMaterial, in: Capsule())
+                    HStack(spacing: 3) {
+                        if entry.isAutoGPS {
+                            Image(systemName: "location.fill")
+                                .font(.system(size: 8))
+                        }
+                        Text(entry.stationFa)
+                            .font(.caption2.weight(.bold))
+                    }
+                    .padding(.horizontal, 7)
+                    .padding(.vertical, 3)
+                    .background(.thinMaterial, in: Capsule())
                 }
                 Spacer(minLength: 2)
                 HStack {
@@ -430,45 +681,55 @@ struct CatCalMetroWidgetView: View {
 struct CatCalMetroWidget: Widget {
     let kind = "CatCalMetroWidget"
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: kind, provider: CatCalMetroProvider()) { entry in
+        AppIntentConfiguration(kind: kind, intent: MetroWidgetConfigIntent.self, provider: CatCalMetroProvider()) { entry in
             CatCalMetroWidgetView(entry: entry)
         }
-        .configurationDisplayName("مترو تبریز • خط ۱")
-        .description("ساعت حرکت قطار بعدی مترو تبریز روی لاک‌اسکرین و هوم‌اسکرین")
+        .configurationDisplayName("مترو تبریز • انتخاب ایستگاه / خودکار")
+        .description("ایستگاه دلخواه یا حالت خودکار نزدیک‌ترین ایستگاه با GPS را تنظیم کنید")
         .supportedFamilies([.accessoryCircular, .accessoryRectangular, .systemSmall, .systemMedium])
     }
 }
 
 // ============================================================================
-// MARK: - 3. Nowruz & Christmas Dual Countdown Widget
+// MARK: - 3. Customizable Countdown Widget (Nowruz / Christmas / Yalda / etc.)
 // ============================================================================
 
 struct CatCalCountdownEntry: TimelineEntry {
     let date: Date
-    let nowruzDays: String
-    let nextYearFa: String
-    let xmasDays: String
+    let titleFa: String
+    let emoji: String
+    let daysText: String
+    let secondaryTitle: String
+    let secondaryDays: String
 }
 
-struct CatCalCountdownProvider: TimelineProvider {
-    func placeholder(in context: Context) -> CatCalCountdownEntry { makeEntry(for: Date()) }
-    func getSnapshot(in context: Context, completion: @escaping (CatCalCountdownEntry) -> Void) { completion(makeEntry(for: Date())) }
+struct CatCalCountdownProvider: AppIntentTimelineProvider {
+    func placeholder(in context: Context) -> CatCalCountdownEntry {
+        makeEntry(for: Date(), config: CountdownWidgetConfigIntent())
+    }
 
-    func getTimeline(in context: Context, completion: @escaping (Timeline<CatCalCountdownEntry>) -> Void) {
+    func snapshot(for configuration: CountdownWidgetConfigIntent, in context: Context) async -> CatCalCountdownEntry {
+        makeEntry(for: Date(), config: configuration)
+    }
+
+    func timeline(for configuration: CountdownWidgetConfigIntent, in context: Context) async -> Timeline<CatCalCountdownEntry> {
         let now = Date()
         let cal = WidgetEcosystem.persianCal
         let nextMidnight = cal.startOfDay(for: cal.date(byAdding: .day, value: 1, to: now) ?? now.addingTimeInterval(3600))
-        completion(Timeline(entries: [makeEntry(for: now)], policy: .after(nextMidnight)))
+        return Timeline(entries: [makeEntry(for: now, config: configuration)], policy: .after(nextMidnight))
     }
 
-    private func makeEntry(for date: Date) -> CatCalCountdownEntry {
-        let nw = WidgetEcosystem.daysUntilNowruz(from: date)
-        let xm = WidgetEcosystem.daysUntilChristmas(from: date)
+    private func makeEntry(for date: Date, config: CountdownWidgetConfigIntent) -> CatCalCountdownEntry {
+        let main = WidgetEcosystem.countdownInfo(for: config.milestone, from: date)
+        let altOpt: WidgetCountdownOption = (config.milestone == .christmas) ? .nowruz : .christmas
+        let alt = WidgetEcosystem.countdownInfo(for: altOpt, from: date)
         return CatCalCountdownEntry(
             date: date,
-            nowruzDays: WidgetEcosystem.toPersianDigits("\(nw.days)"),
-            nextYearFa: WidgetEcosystem.toPersianDigits("\(nw.nextYear)"),
-            xmasDays: WidgetEcosystem.toPersianDigits("\(xm)")
+            titleFa: main.titleFa,
+            emoji: main.emoji,
+            daysText: WidgetEcosystem.toPersianDigits("\(main.days)"),
+            secondaryTitle: "\(alt.emoji) \(alt.titleFa)",
+            secondaryDays: WidgetEcosystem.toPersianDigits("\(alt.days)")
         )
     }
 }
@@ -483,9 +744,8 @@ struct CatCalCountdownWidgetView: View {
             ZStack {
                 AccessoryWidgetBackground()
                 VStack(spacing: 0) {
-                    Text("🌸")
-                        .font(.caption2)
-                    Text(entry.nowruzDays)
+                    Text(entry.emoji).font(.caption2)
+                    Text(entry.daysText)
                         .font(.system(size: 16, weight: .black, design: .rounded))
                 }
             }
@@ -493,9 +753,9 @@ struct CatCalCountdownWidgetView: View {
 
         case .accessoryRectangular:
             VStack(alignment: .leading, spacing: 2) {
-                Text("🌸 نوروز \(entry.nextYearFa): \(entry.nowruzDays) روز")
+                Text("\(entry.emoji) \(entry.titleFa): \(entry.daysText) روز")
                     .font(.caption.weight(.black))
-                Text("🎄 کریسمس: \(entry.xmasDays) روز")
+                Text("\(entry.secondaryTitle): \(entry.secondaryDays) روز")
                     .font(.caption2.weight(.semibold))
                     .foregroundStyle(.secondary)
             }
@@ -504,10 +764,10 @@ struct CatCalCountdownWidgetView: View {
         case .systemMedium:
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("🌸 تا نوروز \(entry.nextYearFa)")
+                    Text("\(entry.emoji) تا \(entry.titleFa)")
                         .font(.caption.weight(.bold))
                         .foregroundStyle(.secondary)
-                    Text("\(entry.nowruzDays) روز")
+                    Text("\(entry.daysText) روز")
                         .font(.title2.weight(.black))
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -515,10 +775,10 @@ struct CatCalCountdownWidgetView: View {
                 .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 16))
 
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("🎄 تا کریسمس")
+                    Text(entry.secondaryTitle)
                         .font(.caption.weight(.bold))
                         .foregroundStyle(.secondary)
-                    Text("\(entry.xmasDays) روز")
+                    Text("\(entry.secondaryDays) روز")
                         .font(.title2.weight(.black))
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -531,7 +791,7 @@ struct CatCalCountdownWidgetView: View {
         default:
             VStack(alignment: .leading, spacing: 4) {
                 HStack {
-                    Text("تا نوروز \(entry.nextYearFa)")
+                    Text("تا \(entry.titleFa)")
                         .font(.caption2.weight(.black))
                         .foregroundStyle(.secondary)
                     Spacer()
@@ -539,9 +799,9 @@ struct CatCalCountdownWidgetView: View {
                         .frame(width: 38, height: 38)
                 }
                 Spacer()
-                Text(entry.nowruzDays)
+                Text(entry.daysText)
                     .font(.system(size: 36, weight: .black, design: .rounded))
-                Text("روز باقی‌مانده 🌸")
+                Text("روز باقی‌مانده \(entry.emoji)")
                     .font(.caption.weight(.bold))
                     .foregroundStyle(.secondary)
             }
@@ -554,17 +814,17 @@ struct CatCalCountdownWidgetView: View {
 struct CatCalCountdownWidget: Widget {
     let kind = "CatCalCountdownWidget"
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: kind, provider: CatCalCountdownProvider()) { entry in
+        AppIntentConfiguration(kind: kind, intent: CountdownWidgetConfigIntent.self, provider: CatCalCountdownProvider()) { entry in
             CatCalCountdownWidgetView(entry: entry)
         }
-        .configurationDisplayName("روزشمار نوروز و کریسمس")
-        .description("شمارش معکوس زنده نوروز و کریسمس روی لاک‌اسکرین و هوم‌اسکرین")
+        .configurationDisplayName("روزشمار قابل تنظیم")
+        .description("نوروز، کریسمس، یلدا یا سپندارمذگان را انتخاب کنید")
         .supportedFamilies([.accessoryCircular, .accessoryRectangular, .systemSmall, .systemMedium])
     }
 }
 
 // ============================================================================
-// MARK: - 4. Seasonal Cat-Blob Widget
+// MARK: - 4. Seasonal Progress Widget
 // ============================================================================
 
 struct CatCalSeasonEntry: TimelineEntry {
@@ -613,11 +873,8 @@ struct CatCalSeasonWidgetView: View {
 
         default:
             VStack(alignment: .leading, spacing: 6) {
-                HStack {
-                    Text("\(entry.emoji) فصل \(entry.seasonName)")
-                        .font(.caption.weight(.black))
-                    Spacer()
-                }
+                Text("\(entry.emoji) فصل \(entry.seasonName)")
+                    .font(.caption.weight(.black))
                 Spacer()
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
@@ -651,45 +908,53 @@ struct CatCalSeasonWidget: Widget {
 }
 
 // ============================================================================
-// MARK: - 5. Unified Super-App Summary Widget (Date + Metro + Countdowns)
+// MARK: - 5. Customizable Unified Super-App Dashboard Widget
 // ============================================================================
 
 struct CatCalSummaryEntry: TimelineEntry {
     let date: Date
     let jalaliFull: String
+    let stationFa: String
     let metroNoor: String
     let nowruzDays: String
     let xmasDays: String
 }
 
-struct CatCalSummaryProvider: TimelineProvider {
-    func placeholder(in context: Context) -> CatCalSummaryEntry { makeEntry(for: Date()) }
-    func getSnapshot(in context: Context, completion: @escaping (CatCalSummaryEntry) -> Void) { completion(makeEntry(for: Date())) }
+struct CatCalSummaryProvider: AppIntentTimelineProvider {
+    func placeholder(in context: Context) -> CatCalSummaryEntry {
+        makeEntry(for: Date(), config: MetroWidgetConfigIntent())
+    }
 
-    func getTimeline(in context: Context, completion: @escaping (Timeline<CatCalSummaryEntry>) -> Void) {
+    func snapshot(for configuration: MetroWidgetConfigIntent, in context: Context) async -> CatCalSummaryEntry {
+        makeEntry(for: Date(), config: configuration)
+    }
+
+    func timeline(for configuration: MetroWidgetConfigIntent, in context: Context) async -> Timeline<CatCalSummaryEntry> {
         let now = Date()
         let entries = (0..<12).compactMap { step -> CatCalSummaryEntry? in
             guard let t = Calendar.current.date(byAdding: .minute, value: step * 15, to: now) else { return nil }
-            return makeEntry(for: t)
+            return makeEntry(for: t, config: configuration)
         }
-        completion(Timeline(entries: entries, policy: .atEnd))
+        return Timeline(entries: entries, policy: .atEnd)
     }
 
-    private func makeEntry(for date: Date) -> CatCalSummaryEntry {
+    private func makeEntry(for date: Date, config: MetroWidgetConfigIntent) -> CatCalSummaryEntry {
         let cal = WidgetEcosystem.persianCal
         let c = cal.dateComponents([.year, .month, .day], from: date)
         let d = WidgetEcosystem.toPersianDigits("\(c.day ?? 1)")
         let m = WidgetEcosystem.monthNamesFa[max(0, min(11, (c.month ?? 1) - 1))]
         let y = WidgetEcosystem.toPersianDigits("\(c.year ?? 1405)")
-        let metro = WidgetEcosystem.nextMetroTimes(for: date)
-        let nw = WidgetEcosystem.daysUntilNowruz(from: date)
-        let xm = WidgetEcosystem.daysUntilChristmas(from: date)
+        let resolved = WidgetEcosystem.resolveStationIndex(option: config.station)
+        let metro = WidgetEcosystem.nextMetroTimes(stationIndex: resolved.index, for: date)
+        let nw = WidgetEcosystem.countdownInfo(for: .nowruz, from: date)
+        let xm = WidgetEcosystem.countdownInfo(for: .christmas, from: date)
         return CatCalSummaryEntry(
             date: date,
             jalaliFull: "\(d) \(m) \(y)",
+            stationFa: metro.stationFa,
             metroNoor: metro.toNoor,
             nowruzDays: WidgetEcosystem.toPersianDigits("\(nw.days)"),
-            xmasDays: WidgetEcosystem.toPersianDigits("\(xm)")
+            xmasDays: WidgetEcosystem.toPersianDigits("\(xm.days)")
         )
     }
 }
@@ -701,7 +966,7 @@ struct CatCalSummaryWidgetView: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("CatCal Ecosystem")
+                    Text("CatCal • \(entry.stationFa)")
                         .font(.caption2.weight(.bold))
                         .foregroundStyle(.secondary)
                     Text(entry.jalaliFull)
@@ -739,11 +1004,11 @@ struct CatCalSummaryWidgetView: View {
 struct CatCalSummaryWidget: Widget {
     let kind = "CatCalSummaryWidget"
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: kind, provider: CatCalSummaryProvider()) { entry in
+        AppIntentConfiguration(kind: kind, intent: MetroWidgetConfigIntent.self, provider: CatCalSummaryProvider()) { entry in
             CatCalSummaryWidgetView(entry: entry)
         }
         .configurationDisplayName("داشبورد یکپارچه CatCal")
-        .description("تقویم شمسی، مترو تبریز و روزشمارها در یک ویجت")
+        .description("تقویم شمسی، ایستگاه دلخواه مترو و روزشمارها در یک ویجت")
         .supportedFamilies([.systemMedium])
     }
 }
