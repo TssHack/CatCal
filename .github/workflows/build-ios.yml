@@ -1,9 +1,14 @@
-name: Build iOS IPA (CatCal)
+name: Build & Auto-Release iOS IPA (CatCal)
 
 on:
   push:
     branches: [main]
+    tags:
+      - 'v*'
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 concurrency:
   group: ios-build-${{ github.ref }}
@@ -15,6 +20,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Show Xcode & iOS SDK version
         run: |
@@ -54,3 +61,26 @@ jobs:
           name: CatCal-iOS-IPA
           path: CatCal.ipa
           retention-days: 30
+
+      - name: Auto-Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            TAG="${GITHUB_REF_NAME}"
+          else
+            VERSION=$(grep -m1 'CFBundleShortVersionString:' project.yml | sed -E 's/.*"([^"]+)".*/\1/')
+            TAG="v${VERSION}"
+          fi
+          echo "Target Release Tag: ${TAG}"
+
+          if gh release view "${TAG}" >/dev/null 2>&1; then
+            echo "Release ${TAG} already exists — updating CatCal.ipa asset..."
+            gh release upload "${TAG}" CatCal.ipa --clobber
+          else
+            echo "Creating new GitHub Release ${TAG}..."
+            gh release create "${TAG}" CatCal.ipa \
+              --title "CatCal ${TAG}" \
+              --generate-notes \
+              --latest
+          fi
