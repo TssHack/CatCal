@@ -163,6 +163,7 @@ struct CatCalDateWidgetView: View {
         switch family {
         case .accessoryInline:
             Text("🐾 \(entry.jalaliDay) \(entry.jalaliMonth) \(entry.jalaliYear)")
+                .containerBackground(.clear, for: .widget)
 
         case .accessoryCircular:
             ZStack {
@@ -175,6 +176,7 @@ struct CatCalDateWidgetView: View {
                         .lineLimit(1)
                 }
             }
+            .containerBackground(.clear, for: .widget)
 
         case .accessoryRectangular:
             HStack(spacing: 8) {
@@ -187,6 +189,7 @@ struct CatCalDateWidgetView: View {
                 }
                 Spacer()
             }
+            .containerBackground(.clear, for: .widget)
 
         case .systemMedium:
             HStack(spacing: 12) {
@@ -372,6 +375,7 @@ struct CatCalMetroWidgetView: View {
                 Text("به نور: \(entry.nextToNoor)  |  ائل‌گلی: \(entry.nextToEylGoli)")
                     .font(.caption2.weight(.semibold))
             }
+            .containerBackground(.clear, for: .widget)
         default:
             VStack(alignment: .leading, spacing: 8) {
                 HStack {

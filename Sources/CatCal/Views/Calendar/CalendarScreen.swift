@@ -57,7 +57,11 @@ struct CalendarScreen: View {
                             HStack(spacing: 14) {
                                 VStack(alignment: .leading, spacing: 6) {
                                     HStack(spacing: 6) {
-                                        Text("CatCal")
+                                        Text(
+                                            settings.userName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                                                ? "CatCal"
+                                                : (lang == .fa ? "سلام \(settings.userName) ✨" : "Hi \(settings.userName) ✨")
+                                        )
                                             .font(.caption.weight(.heavy))
                                             .padding(.horizontal, 10)
                                             .padding(.vertical, 4)
@@ -305,8 +309,7 @@ struct CalendarScreen: View {
                         }
                     }
                     .padding(.horizontal, 16)
-                    .padding(.top, 10)
-                    .padding(.bottom, 98) // Room for floating Liquid Glass tab bar
+                    .padding(.vertical, 12)
                 }
             }
             .onAppear {

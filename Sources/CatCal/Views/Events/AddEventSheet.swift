@@ -138,7 +138,7 @@ struct AddEventSheet: View {
         if notifyEnabled {
             NotificationManager.shared.requestAuthorization()
         }
-        eventStore.add(ev, lang: settings.language)
+        eventStore.add(ev, lang: settings.language, userName: settings.userName)
         dismiss()
     }
 }

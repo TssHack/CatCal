@@ -128,8 +128,7 @@ struct EventsScreen: View {
                             }
                         }
                         .padding(.horizontal, 16)
-                        .padding(.top, 12)
-                        .padding(.bottom, 98)
+                        .padding(.vertical, 12)
                     }
                 }
             }

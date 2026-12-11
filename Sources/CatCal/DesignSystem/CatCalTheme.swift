@@ -1,4 +1,7 @@
 import SwiftUI
+#if canImport(UIKit)
+import UIKit
+#endif
 
 enum CatCalPalette {
     static let ink         = Color(hex: 0x111111)
@@ -11,7 +14,7 @@ enum CatCalPalette {
 
     static let pinkBow     = Color(hex: 0xFFB6D0)
     static let purpleBow   = Color(hex: 0xB8A9E8)
-    static let holidayRed  = Color(hex: 0xE03131)
+    static let holidayRed  = Color(hex: 0xFF3B30)
     static let accentBlue  = Color(hex: 0x007AFF)
 }
 
@@ -27,72 +30,74 @@ extension Color {
     }
 }
 
-/// Continuously drifting pastel ambient aurora behind Liquid Glass surfaces
-/// so real iOS 26 Liquid Glass refraction subtly shimmers with living color!
+/// Native Apple System Light / Dark Background + Optional User-Customizable Subtle Color Glow
 struct PastelGlassBackground: View {
     @Environment(\.colorScheme) private var colorScheme
+    @EnvironmentObject private var settings: AppSettings
     @State private var drift = false
 
     var body: some View {
         ZStack {
-            (colorScheme == .dark ? Color(hex: 0x0B0E14) : Color(hex: 0xF5F8FD))
+            #if canImport(UIKit)
+            Color(uiColor: .systemGroupedBackground)
                 .ignoresSafeArea()
+            #else
+            Color(colorScheme == .dark ? .black : .white)
+                .ignoresSafeArea()
+            #endif
 
-            GeometryReader { geo in
-                ZStack {
-                    Circle()
-                        .fill(CatCalPalette.skyBlue.opacity(colorScheme == .dark ? 0.28 : 0.62))
-                        .frame(width: geo.size.width * 0.9)
-                        .blur(radius: 72)
-                        .offset(
-                            x: drift ? -geo.size.width * 0.14 : -geo.size.width * 0.30,
-                            y: drift ? -geo.size.height * 0.08 : -geo.size.height * 0.18
-                        )
+            // Only show ambient color aura when user selects a custom color effect
+            if let customTint = settings.ambientAccent.tintColor {
+                GeometryReader { geo in
+                    ZStack {
+                        Circle()
+                            .fill(customTint.opacity(colorScheme == .dark ? 0.22 : 0.42))
+                            .frame(width: geo.size.width * 0.85)
+                            .blur(radius: 84)
+                            .offset(
+                                x: drift ? -geo.size.width * 0.14 : -geo.size.width * 0.30,
+                                y: drift ? -geo.size.height * 0.06 : -geo.size.height * 0.16
+                            )
 
-                    Circle()
-                        .fill(CatCalPalette.babyPink.opacity(colorScheme == .dark ? 0.22 : 0.58))
-                        .frame(width: geo.size.width * 0.82)
-                        .blur(radius: 76)
-                        .offset(
-                            x: drift ? geo.size.width * 0.24 : geo.size.width * 0.38,
-                            y: drift ? geo.size.height * 0.24 : geo.size.height * 0.12
-                        )
-
-                    Circle()
-                        .fill(CatCalPalette.lilac.opacity(colorScheme == .dark ? 0.20 : 0.62))
-                        .frame(width: geo.size.width * 0.78)
-                        .blur(radius: 74)
-                        .offset(
-                            x: drift ? -geo.size.width * 0.26 : -geo.size.width * 0.10,
-                            y: drift ? geo.size.height * 0.48 : geo.size.height * 0.60
-                        )
-
-                    Circle()
-                        .fill(CatCalPalette.lime.opacity(colorScheme == .dark ? 0.15 : 0.42))
-                        .frame(width: geo.size.width * 0.60)
-                        .blur(radius: 68)
-                        .offset(
-                            x: drift ? geo.size.width * 0.34 : geo.size.width * 0.18,
-                            y: drift ? geo.size.height * 0.78 : geo.size.height * 0.66
-                        )
+                        Circle()
+                            .fill(customTint.opacity(colorScheme == .dark ? 0.14 : 0.28))
+                            .frame(width: geo.size.width * 0.72)
+                            .blur(radius: 86)
+                            .offset(
+                                x: drift ? geo.size.width * 0.22 : geo.size.width * 0.36,
+                                y: drift ? geo.size.height * 0.42 : geo.size.height * 0.26
+                            )
+                    }
                 }
-            }
-            .ignoresSafeArea()
-            .onAppear {
-                withAnimation(.easeInOut(duration: 9.0).repeatForever(autoreverses: true)) {
-                    drift = true
+                .ignoresSafeArea()
+                .onAppear {
+                    withAnimation(.easeInOut(duration: 9.0).repeatForever(autoreverses: true)) {
+                        drift = true
+                    }
                 }
             }
         }
     }
 }
 
-/// Real iOS 26 Liquid Glass Card (.glassEffect) with graceful iOS 17/18 fallback
+/// Native Apple Dark/Light Adaptive Liquid Glass Card
+/// Uses real iOS 26 `.glassEffect` without forcing static pastel fills!
 struct LiquidGlassCardModifier: ViewModifier {
+    @Environment(\.colorScheme) private var colorScheme
+    @EnvironmentObject private var settings: AppSettings
+
     var tint: Color = .clear
     var cornerRadius: CGFloat = 24
     var padding: CGFloat = 16
     var interactive: Bool = false
+
+    private var effectiveTint: Color {
+        // Respect pure Apple system mode: only tint subtly when user picks a color effect
+        if settings.ambientAccent == .pureApple {
+            return .clear
+        }
+        return tint == .clear ? .clear : tint
+    }
 
     func body(content: Content) -> some View {
         let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
@@ -102,58 +107,55 @@ struct LiquidGlassCardModifier: ViewModifier {
                 content
                     .padding(padding)
                     .glassEffect(
-                        tint == .clear
+                        effectiveTint == .clear
                             ? .regular.interactive()
-                            : .regular.tint(tint.opacity(0.22)).interactive(),
+                            : .regular.tint(effectiveTint.opacity(colorScheme == .dark ? 0.14 : 0.18)).interactive(),
                         in: shape
                     )
             } else {
                 content
                     .padding(padding)
                     .glassEffect(
-                        tint == .clear
+                        effectiveTint == .clear
                             ? .regular
-                            : .regular.tint(tint.opacity(0.20)),
+                            : .regular.tint(effectiveTint.opacity(colorScheme == .dark ? 0.12 : 0.16)),
                         in: shape
                     )
             }
         } else {
-            fallbackGlass(content: content, shape: shape)
+            fallbackCard(content: content, shape: shape)
         }
         #else
-        fallbackGlass(content: content, shape: shape)
+        fallbackCard(content: content, shape: shape)
         #endif
     }
 
     @ViewBuilder
-    private func fallbackGlass(content: Content, shape: RoundedRectangle) -> some View {
+    private func fallbackCard(content: Content, shape: RoundedRectangle) -> some View {
         content
             .padding(padding)
             .background {
                 ZStack {
-                    shape.fill(.ultraThinMaterial)
-                    if tint != .clear {
-                        shape.fill(tint.opacity(0.18))
+                    #if canImport(UIKit)
+                    shape.fill(Color(uiColor: .secondarySystemGroupedBackground))
+                    #else
+                    shape.fill(.regularMaterial)
+                    #endif
+                    if effectiveTint != .clear {
+                        shape.fill(effectiveTint.opacity(colorScheme == .dark ? 0.10 : 0.14))
                     }
                     shape.strokeBorder(
-                        LinearGradient(
-                            colors: [
-                                Color.white.opacity(0.82),
-                                Color.white.opacity(0.18),
-                                Color.white.opacity(0.48)
-                            ],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        ),
-                        lineWidth: 1.25
+                        colorScheme == .dark ? Color.white.opacity(0.10) : Color.black.opacity(0.06),
+                        lineWidth: 0.8
                     )
                 }
-                .shadow(color: Color.black.opacity(0.07), radius: 14, x: 0, y: 6)
+                .shadow(color: Color.black.opacity(colorScheme == .dark ? 0.28 : 0.05), radius: 10, x: 0, y: 4)
             }
     }
 }
 
 struct LiquidGlassPillModifier: ViewModifier {
+    @Environment(\.colorScheme) private var colorScheme
     var tint: Color = .clear
 
     func body(content: Content) -> some View {
@@ -164,7 +166,7 @@ struct LiquidGlassPillModifier: ViewModifier {
                 .glassEffect(
                     tint == .clear
                         ? .regular.interactive()
-                        : .regular.tint(tint.opacity(0.25)).interactive(),
+                        : .regular.tint(tint.opacity(colorScheme == .dark ? 0.22 : 0.24)).interactive(),
                     in: shape
                 )
         } else {
@@ -180,13 +182,12 @@ struct LiquidGlassPillModifier: ViewModifier {
         content
             .background {
                 ZStack {
-                    shape.fill(.ultraThinMaterial)
+                    shape.fill(.thinMaterial)
                     if tint != .clear {
-                        shape.fill(tint.opacity(0.24))
+                        shape.fill(tint.opacity(0.20))
                     }
-                    shape.strokeBorder(Color.white.opacity(0.70), lineWidth: 1.1)
+                    shape.strokeBorder(Color.primary.opacity(0.08), lineWidth: 0.8)
                 }
-                .shadow(color: Color.black.opacity(0.06), radius: 8, x: 0, y: 3)
             }
     }
 }
@@ -195,9 +196,9 @@ struct LiquidGlassPillModifier: ViewModifier {
 struct GlassCardPressStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .scaleEffect(configuration.isPressed ? 0.955 : 1.0)
-            .opacity(configuration.isPressed ? 0.94 : 1.0)
-            .animation(.spring(response: 0.26, dampingFraction: 0.62), value: configuration.isPressed)
+            .scaleEffect(configuration.isPressed ? 0.96 : 1.0)
+            .opacity(configuration.isPressed ? 0.92 : 1.0)
+            .animation(.spring(response: 0.24, dampingFraction: 0.65), value: configuration.isPressed)
     }
 }
 

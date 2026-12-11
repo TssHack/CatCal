@@ -23,12 +23,13 @@ targets:
       path: Info.plist
       properties:
         CFBundleDisplayName: CatCal
-        CFBundleShortVersionString: "1.1.0"
-        CFBundleVersion: "2"
+        CFBundleShortVersionString: "2.1.0"
+        CFBundleVersion: "3"
         CFBundleDevelopmentRegion: fa
         CFBundleLocalizations:
           - fa
           - en
+        NSLocationWhenInUseUsageDescription: "برای یافتن نزدیک‌ترین ایستگاه مترو تبریز و محاسبه زمان پیاده‌روی تا ایستگاه از موقعیت مکانی شما استفاده می‌شود."
         UILaunchScreen: {}
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait

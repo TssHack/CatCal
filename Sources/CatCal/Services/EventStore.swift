@@ -10,11 +10,11 @@ final class EventStore: ObservableObject {
         load()
     }
 
-    func add(_ event: PersonalEvent, lang: AppLanguage) {
+    func add(_ event: PersonalEvent, lang: AppLanguage, userName: String = "") {
         events.append(event)
         save()
         if event.notifyEnabled {
-            NotificationManager.shared.schedule(for: event, lang: lang)
+            NotificationManager.shared.schedule(for: event, lang: lang, userName: userName)
         }
     }
 
