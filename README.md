@@ -11,7 +11,31 @@
 [![SwiftUI](https://img.shields.io/badge/SwiftUI-Xcode%2026-E2F8B8?style=for-the-badge&logo=swift&logoColor=111111&labelColor=111111)](https://swift.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-F5ECFF?style=for-the-badge&labelColor=111111)](./LICENSE)
 
-[⬇️ Download Latest `.ipa`](https://github.com/TssHack/CatCal/releases/latest) · [✨ Features](#-features) · [📱 Widget Ecosystem](#-unified-5-widget-ecosystem) · [🛠 Build From Source](#-build-from-source)
+[⬇️ Download Latest `.ipa`](https://github.com/TssHack/CatCal/releases/latest) · [📸 Screenshots](#-screenshots) · [✨ Features](#-features) · [📱 Widget Ecosystem](#-unified-5-widget-ecosystem) · [🛠 Build From Source](#-build-from-source)
+
+<br />
+
+<img src="./docs/posters/catcal-github-banner.png" alt="CatCal iOS 26 Liquid Glass Showcase" width="100%" />
+
+</div>
+
+---
+
+## 📸 Screenshots
+
+<div align="center">
+
+| Calendar & Occasions (Dark) | Calendar (Light Mode) | Tabriz Metro Live Map | Daily Timeline & Tasks |
+| :---: | :---: | :---: | :---: |
+| <img src="./docs/screenshots/01-calendar-dark.png" width="210" alt="Calendar Dark" /> | <img src="./docs/screenshots/02-calendar-light.png" width="210" alt="Calendar Light" /> | <img src="./docs/screenshots/03-tabriz-metro-map.png" width="210" alt="Tabriz Metro" /> | <img src="./docs/screenshots/04-tasks-timeline.png" width="210" alt="Tasks Timeline" /> |
+
+| 7-Day Habits Matrix | Live Countdowns | Weather Forecast | Daily Hydration |
+| :---: | :---: | :---: | :---: |
+| <img src="./docs/screenshots/05-habits-matrix.png" width="210" alt="Habits Matrix" /> | <img src="./docs/screenshots/06-countdowns.png" width="210" alt="Countdowns" /> | <img src="./docs/screenshots/07-weather.png" width="210" alt="Weather" /> | <img src="./docs/screenshots/08-hydration.png" width="210" alt="Hydration" /> |
+
+| Offline Prayer Times | Date Converter | Settings (Dark) | Settings (Light) |
+| :---: | :---: | :---: | :---: |
+| <img src="./docs/screenshots/09-prayer-times.png" width="210" alt="Prayer Times" /> | <img src="./docs/screenshots/12-date-converter.png" width="210" alt="Date Converter" /> | <img src="./docs/screenshots/10-settings-dark.png" width="210" alt="Settings Dark" /> | <img src="./docs/screenshots/11-settings-light.png" width="210" alt="Settings Light" /> |
 
 </div>
 
